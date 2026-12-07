@@ -58,4 +58,92 @@ glm_no_total <- update(glm_best, . ~ . - TotalCharges)
 cat("AIC with TotalCharges:   ", AIC(glm_best), "\n")
 cat("AIC without TotalCharges:", AIC(glm_no_total), "\n")
 print(vif(glm_no_total))
+#inflation between tenure and charges
+#total charges = tenure x monthly charges
+
+#remove total charges
+glm_no_total <- update(glm_best, . ~ . - TotalCharges)
+
+#Compare AIC and check VIFs 
+cat("AIC with TotalCharges:   ", AIC(glm_best), "\n")
+cat("AIC without TotalCharges:", AIC(glm_no_total), "\n")
+print(vif(glm_no_total))
+
+# View clean coefficients & Odds Ratios(include in report and powerpoint)
+summary(glm_no_total)
+round(exp(coef(glm_no_total)), 3)
+
+
+
+
+anova(glm_no_total, glm_best, test = "Chisq")
+# null hypothesis is:
+#(H0: Including TotalCharges does not significantly improve model fit.
+#(H1: Including TotalCharges significantly improves model fit.
+#High correlation but nshould not remove total charges
+#Since: p=0.0004553 < 0.05
+#also aic goes higher without total charges
+
+
+
+#Predictions with TotalCharges
+prob_with <- predict(glm_best, newdata = test_data, type = "response")
+
+# Predictions without TotalCharges
+prob_without <- predict(glm_no_total, newdata = test_data, type = "response")
+
+comparison <- data.frame(
+  With_TotalCharges = prob_with,
+  Without_TotalCharges = prob_without
+)
+
+plot(
+  comparison$With_TotalCharges,
+  comparison$Without_TotalCharges,
+  main = "Predicted Probabilities: With vs Without TotalCharges",
+  xlab = "With TotalCharges",
+  ylab = "Without TotalCharges",
+  pch = 19,
+  col = "blue"
+)
+
+abline(0, 1, col = "red", lwd = 2)
+library(pROC)
+
+roc_with <- roc(test_data$Churn, prob_with,
+                levels = c("No", "Yes"))
+
+roc_without <- roc(test_data$Churn, prob_without,
+                   levels = c("No", "Yes"))
+
+auc(roc_with)
+auc(roc_without)
+
+plot(roc_with, col = "blue",
+     main = "ROC Curve Comparison")
+
+plot(roc_without, col = "red", add = TRUE)
+
+legend("bottomright",
+       legend = c("With TotalCharges", "Without TotalCharges"),
+       col = c("blue", "red"),
+       lwd = 2)
+#Since aic is favouring keeping total charges and ROC curve is very similar, then i am choosing to keep it
+
+predicted_churn <- factor(
+  ifelse(prob_with >= 0.5, "Yes", "No"),
+  levels = c("No", "Yes")
+)
+actual_churn <- test_data$Churn
+
+confusionMatrix(
+  predicted_churn,
+  actual_churn,
+  positive = "Yes"
+)
+#accuracy = 0.8112
+#1,385 customers were correctly predicted to stay.
+#325 customers were correctly predicted to churn.
+#235 customers actually churned, but the model predicted they would stay.
+#163 customers actually stayed, but the model predicted they would churn.
 
