@@ -28,3 +28,4 @@ trainIndex <- createDataPartition(clean_data$Churn,
 
 train_data <- clean_data[trainIndex, ]
 test_data  <- clean_data[-trainIndex, ]
+###########################################################################
