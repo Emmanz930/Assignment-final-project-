@@ -39,5 +39,23 @@ print(round(cor_matrix, 3))
 
 #tenure and total charges have a high correlation of 0.828
 #monthly charges and total charges have a somewhat high correlation of 0.655
+#  Fit full GLM
+glm_full <- glm(Churn ~ ., data = train_data, family = binomial)
 
+#   I pick the best model by AIC 
+glm_best <- step(glm_full, direction = "backward", trace = FALSE)
+library(car)
+# summary & VIF of the winning GLM 
+summary(glm_best)
+vif(glm_best)
+#inflation between tenure and charges
+#total charges = tenure x monthly charges
+
+#remove total charges
+glm_no_total <- update(glm_best, . ~ . - TotalCharges)
+
+#Compare AIC and check VIFs 
+cat("AIC with TotalCharges:   ", AIC(glm_best), "\n")
+cat("AIC without TotalCharges:", AIC(glm_no_total), "\n")
+print(vif(glm_no_total))
 
