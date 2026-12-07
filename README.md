@@ -147,3 +147,25 @@ confusionMatrix(
 #235 customers actually churned, but the model predicted they would stay.
 #163 customers actually stayed, but the model predicted they would churn.
 
+
+#install.packages("tree")
+library(tree)
+
+# Fit a classification tree to predict customer churn
+tree_model <- tree(Churn ~ ., data = train_data)
+
+# Display model summary
+set.seed(1)
+summary(tree_model)
+#What my tree model
+## The decision tree selected Contract, MonthlyCharges,
+# InternetService and tenure as useful variables for predicting churn.
+# It created 6 final groups of customers, with a training
+# misclassification rate of 21.14%. but not on the test data
+#Misclassification error rate: 0.2114 = 1041 / 4924 
+
+#now plot
+# Display the decision tree
+plot(tree_model)
+text(tree_model, pretty = 0)
+
