@@ -29,3 +29,15 @@ trainIndex <- createDataPartition(clean_data$Churn,
 train_data <- clean_data[trainIndex, ]
 test_data  <- clean_data[-trainIndex, ]
 ###########################################################################
+#part 2 GLM/LOGISTICS
+#pairs plot with co variates to see if there is multicolinearlty. Numeric = covariates
+pairs(train_data[sapply(train_data, is.numeric)])
+#High multicolinearilty
+# find  Pearson correlation matrix on the training set
+cor_matrix <- cor(train_data[, c("tenure", "MonthlyCharges", "TotalCharges")])
+print(round(cor_matrix, 3))
+
+#tenure and total charges have a high correlation of 0.828
+#monthly charges and total charges have a somewhat high correlation of 0.655
+
+
