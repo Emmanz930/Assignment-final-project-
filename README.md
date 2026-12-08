@@ -191,5 +191,7 @@ tree_results <- confusionMatrix(
 
 tree_results
 #accuracy of 0.7932
+##############################################################################
+#start deep learning method
 
 
