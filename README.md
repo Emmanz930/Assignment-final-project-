@@ -164,8 +164,32 @@ summary(tree_model)
 # misclassification rate of 21.14%. but not on the test data
 #Misclassification error rate: 0.2114 = 1041 / 4924 
 
+
 #now plot
 # Display the decision tree
 plot(tree_model)
 text(tree_model, pretty = 0)
+#now plot
+# Display the decision tree
+plot(tree_model)
+text(tree_model, pretty = 0)
+
+#test accuracy on testing data
+# Predict customer churn using the test data
+tree_predictions <- predict(
+  tree_model,
+  newdata = test_data,
+  type = "class"
+)
+
+# Compare predictions with the actual results
+tree_results <- confusionMatrix(
+  tree_predictions,
+  test_data$Churn,
+  positive = "Yes"
+)
+
+tree_results
+#accuracy of 0.7932
+
 
