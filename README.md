@@ -193,5 +193,35 @@ tree_results
 #accuracy of 0.7932
 ##############################################################################
 #start deep learning method
+#part 4 Neural Network / Deep Learning
+library(keras3)
+library(caret)
+library(pROC)
+
+set.seed(1)
+keras3::set_random_seed(1)
+
+#convert churn to 0 and 1
+y_train <- ifelse(train_data$Churn == "Yes", 1, 0)
+y_test  <- ifelse(test_data$Churn == "Yes", 1, 0)
+
+#turn factors into dummy variables (same approach as ISLR lab)
+x_train <- model.matrix(Churn ~ . - 1, data = train_data)
+x_test  <- model.matrix(Churn ~ . - 1, data = test_data)
+
+#take 20% of train data for validation so test_data stays unseen
+val_idx <- createDataPartition(y_train, p = 0.2, list = FALSE)
+
+x_val <- x_train[val_idx, ]
+y_val <- y_train[val_idx]
+
+x_sub <- x_train[-val_idx, ]
+y_sub <- y_train[-val_idx]
+
+#scale using only training mean and sd to prevent data leakage
+x_sub  <- scale(x_sub)
+x_val  <- scale(x_val, center = attr(x_sub, "scaled:center"), scale = attr(x_sub, "scaled:scale"))
+x_test <- scale(x_test, center = attr(x_sub, "scaled:center"), scale = attr(x_sub, "scaled:scale"))
+
 
 
