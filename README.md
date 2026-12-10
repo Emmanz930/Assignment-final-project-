@@ -223,5 +223,52 @@ x_sub  <- scale(x_sub)
 x_val  <- scale(x_val, center = attr(x_sub, "scaled:center"), scale = attr(x_sub, "scaled:scale"))
 x_test <- scale(x_test, center = attr(x_sub, "scaled:center"), scale = attr(x_sub, "scaled:scale"))
 
+# hidden layers with 16 units and relu, sigmoid output for binary churn
+model_nn <- keras_model_sequential(input_shape = ncol(x_sub)) %>%
+  layer_dense(units = 16, activation = "relu") %>%
+  layer_dense(units = 16, activation = "relu") %>%
+  layer_dense(units = 1, activation = "sigmoid")
+
+summary(model_nn)
+
+model_nn %>% compile(
+  optimizer = "rmsprop",
+  loss = "binary_crossentropy",
+  metrics = c("accuracy")
+)
+
+history <- model_nn %>% fit(
+  x_sub,
+  y_sub,
+  epochs = 30,
+  batch_size = 64,
+  validation_data = list(x_val, y_val)
+)
+
+plot(history)
+
+#test predictions and confusion matrix at 0.5 threshold
+nn_prob <- as.numeric(predict(model_nn, x_test))
+
+nn_pred <- factor(
+  ifelse(nn_prob >= 0.5, "Yes", "No"),
+  levels = c("No", "Yes")
+)
+
+nn_results <- confusionMatrix(
+  nn_pred,
+  test_data$Churn,
+  positive = "Yes"
+)
+
+nn_results
+
+#ROC curve and AUC to compare with GLM and tree
+roc_nn <- roc(test_data$Churn, nn_prob, levels = c("No", "Yes"))
+auc(roc_nn)
+plot(roc_nn, col = "darkgreen", main = "Neural Network ROC Curve")
+
+
+
 
 
